@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -5,58 +6,126 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
 <title>李先生 AI</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:#101827;color:#fff;
+ margin:0;
+ background:#101827;
+ color:#fff;
  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
- min-height:100vh;display:flex;flex-direction:column
+ min-height:100vh;
+ display:flex;
+ flex-direction:column;
 }
+
 header{
- padding:18px 20px;display:flex;align-items:center;
- gap:12px;border-bottom:1px solid #293449
+ padding:18px 20px;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ border-bottom:1px solid #293449;
 }
+
 .logo{
- width:43px;height:43px;border-radius:14px;
+ width:43px;
+ height:43px;
+ border-radius:14px;
  background:linear-gradient(135deg,#4779ed,#183b8e);
- display:grid;place-items:center;font-size:23px;font-weight:bold
+ display:grid;
+ place-items:center;
+ font-size:23px;
+ font-weight:bold;
 }
+
 header h1{font-size:18px;margin:0}
 header p{margin:4px 0 0;color:#9eabc1;font-size:12px}
+
 main{
- width:100%;max-width:760px;margin:auto;padding:24px 18px;
- flex:1;display:flex;flex-direction:column
+ width:100%;
+ max-width:760px;
+ margin:auto;
+ padding:24px 18px;
+ flex:1;
+ display:flex;
+ flex-direction:column;
 }
+
 .welcome{margin:auto 0;text-align:center}
 .welcome .big{font-size:48px}
 .welcome h2{font-size:27px;margin:15px 0 8px}
 .welcome p{color:#aab6ca;font-size:14px;line-height:1.8}
-#messages{display:flex;flex-direction:column;gap:15px}
+
+#messages{
+ display:flex;
+ flex-direction:column;
+ gap:15px;
+}
+
 .message{
- padding:13px 16px;border-radius:17px;
- max-width:88%;line-height:1.7;font-size:15px;
- white-space:pre-wrap;overflow-wrap:anywhere
+ padding:13px 16px;
+ border-radius:17px;
+ max-width:88%;
+ line-height:1.7;
+ font-size:15px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
 }
-.user{align-self:flex-end;background:#2856ad}
-.bot{align-self:flex-start;background:#202d42}
+
+.user{
+ align-self:flex-end;
+ background:#2856ad;
+}
+
+.bot{
+ align-self:flex-start;
+ background:#202d42;
+}
+
 form{
- display:flex;gap:9px;padding:14px;
- max-width:760px;width:100%;margin:0 auto 12px
+ display:flex;
+ gap:9px;
+ padding:14px;
+ max-width:760px;
+ width:100%;
+ margin:0 auto 12px;
 }
+
 input{
- flex:1;min-width:0;padding:15px;border-radius:14px;
- border:1px solid #38465d;background:#202d42;
- color:white;font-size:16px;outline:none
+ flex:1;
+ min-width:0;
+ padding:15px;
+ border-radius:14px;
+ border:1px solid #38465d;
+ background:#202d42;
+ color:white;
+ font-size:16px;
+ outline:none;
 }
+
 button{
- border:0;border-radius:14px;background:#3568d4;
- color:white;padding:0 20px;font-size:15px
+ border:0;
+ border-radius:14px;
+ background:#3568d4;
+ color:white;
+ padding:0 20px;
+ font-size:15px;
 }
+
 button:disabled{opacity:.5}
-footer{text-align:center;color:#718096;font-size:11px;padding:8px}
+
+footer{
+ text-align:center;
+ color:#718096;
+ font-size:11px;
+ padding:8px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
  <div class="logo">李</div>
  <div>
@@ -71,17 +140,23 @@ footer{text-align:center;color:#718096;font-size:11px;padding:8px}
   <h2>你好，我是李先生</h2>
   <p>很高兴认识你。<br>今天有什么问题需要我帮忙？</p>
  </section>
+
  <section id="messages"></section>
 </main>
 
 <form id="chat">
- <input id="input" placeholder="发送消息给李先生..." autocomplete="off">
+ <input
+  id="input"
+  placeholder="发送消息给李先生..."
+  autocomplete="off"
+ >
  <button id="send" type="submit">发送</button>
 </form>
+
 <footer>李先生 AI · 智能助手</footer>
 
 <script>
-const API_URL = "https://li-xiansheng-ai.liusunyi14.workers.dev/";
+const API_URL = "https://mr-li.liusunyi14.workers.dev";
 
 const form = document.getElementById("chat");
 const input = document.getElementById("input");
@@ -100,94 +175,77 @@ function addMessage(text,type){
  return div;
 }
 
-form.addEventListener("submit", async function(e){
+form.addEventListener("submit",async function(e){
  e.preventDefault();
 
  const text = input.value.trim();
+
  if(!text || send.disabled) return;
 
  welcome.style.display = "none";
+
  addMessage(text,"user");
+
  input.value = "";
  send.disabled = true;
 
  const reply = addMessage("正在思考...","bot");
 
- history.push({role:"user",content:text});
+ history.push({
+  role:"user",
+  content:text
+ });
 
- try {
+ try{
   const response = await fetch(API_URL,{
    method:"POST",
-   headers:{"Content-Type":"application/json"},
+   headers:{
+    "Content-Type":"application/json"
+   },
    body:JSON.stringify({
     messages:history.slice(-20)
    })
   });
 
+  const data = await response.json();
+
   if(!response.ok){
-   const error = await response.text();
-   throw new Error("服务器错误：" + response.status + " " + error);
+   throw new Error(
+    data.message ||
+    data.error ||
+    "服务器错误：" + response.status
+   );
   }
 
-  if(!response.body) throw new Error("服务器没有返回数据");
+  const answer =
+   data.choices?.[0]?.message?.content;
 
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  let answer = "";
-
-  reply.textContent = "";
-
-  function handleLine(line){
-   line = line.trim();
-   if(!line.startsWith("data:")) return;
-
-   const data = line.slice(5).trim();
-   if(!data || data === "[DONE]") return;
-
-   try {
-    const json = JSON.parse(data);
-    const content = json.choices?.[0]?.delta?.content;
-
-    if(typeof content === "string"){
-     answer += content;
-     reply.textContent = answer;
-     window.scrollTo(0,document.body.scrollHeight);
-    }
-   } catch(error){
-    console.warn("数据解析失败",error);
-   }
+  if(typeof answer !== "string" || !answer.trim()){
+   throw new Error("模型没有返回有效回答");
   }
 
-  while(true){
-   const {value,done} = await reader.read();
-   if(done) break;
+  reply.textContent = answer;
 
-   buffer += decoder.decode(value,{stream:true});
-   const lines = buffer.split("\n");
-   buffer = lines.pop();
+  history.push({
+   role:"assistant",
+   content:answer
+  });
 
-   for(const line of lines){
-    handleLine(line);
-   }
-  }
+  window.scrollTo(0,document.body.scrollHeight);
 
-  buffer += decoder.decode();
-  if(buffer.trim()) handleLine(buffer);
-
-  if(!answer) throw new Error("模型没有返回有效回答");
-
-  history.push({role:"assistant",content:answer});
-
- } catch(error) {
+ }catch(error){
   reply.textContent = "连接失败：" + error.message;
-  console.error(error);
+  console.error("李先生 AI 错误：",error);
+
   history.pop();
- } finally {
+
+ }finally{
   send.disabled = false;
   input.focus();
  }
 });
+
 </script>
+
 </body>
 </html>
